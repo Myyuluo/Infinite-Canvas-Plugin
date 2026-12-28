@@ -36,11 +36,11 @@ function toRgba(color, alpha) {
 }
 
 /**
- * 俯仰轴颜色：与弹窗里那根滑块的 `color-mix(in srgb, var(--c-accent) 45%, #22b8cf)` 对齐。
- * 之前用 HSL 色相 +0.5 派生，深色主题下会偏紫，和滑块、图例的青绿不是同一个色，看着像两套配色。
+ * 俯仰轴颜色：与弹窗里那根滑块的 `color-mix(in srgb, var(--c-accent) 45%, var(--c-text))` 对齐，
+ * 全部由主题令牌派生，不再写死某一套主题的青色。
  */
-function deriveAxisColor(accent) {
-  return accent.clone().lerp(new THREE.Color("#22b8cf"), 0.55);
+function deriveAxisColor(accent, text) {
+  return accent.clone().lerp(text, 0.55);
 }
 
 export default class OrbitScene {
@@ -102,7 +102,7 @@ export default class OrbitScene {
 
     this.palette = {
       h: accent.clone(),
-      v: deriveAxisColor(accent),
+      v: deriveAxisColor(accent, text),
       z: danger.clone(),
       gridBase: inset.clone(),
       gridLine: accent.clone(),

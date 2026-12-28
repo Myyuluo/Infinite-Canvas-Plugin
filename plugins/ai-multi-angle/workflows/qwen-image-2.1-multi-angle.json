@@ -61,13 +61,13 @@
         0
       ],
       "negative_prompt": "",
-      "resolution": 1024,
+      "resolution": 0,
       "clip": [
         "452",
         0
       ],
       "images.image_1": [
-        "425",
+        "548",
         0
       ],
       "vae": [
@@ -112,8 +112,8 @@
         0
       ],
       "latent_image": [
-        "430",
-        2
+        "549",
+        0
       ]
     },
     "class_type": "SamplerCustomAdvanced",
@@ -188,7 +188,7 @@
   },
   "456": {
     "inputs": {
-      "noise_seed": 928184270710927
+      "noise_seed": 605269179040939
     },
     "class_type": "RandomNoise",
     "_meta": {
@@ -242,6 +242,56 @@
       "cnr_id": "rgthree-comfy",
       "aux_id": "rgthree/rgthree-comfy",
       "ver": "bc48c6aaeca87bedbc14245d89f9bc6be37a630e"
+    }
+  },
+  "548": {
+    "inputs": {
+      "upscale_method": "lanczos",
+      "megapixels": 1,
+      "resolution_steps": 32,
+      "image": [
+        "425",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "默认出图尺寸",
+      "cnr_id": "comfy-core",
+      "ver": "0.33.0"
+    }
+  },
+  "549": {
+    "inputs": {
+      "width": [
+        "550",
+        0
+      ],
+      "height": [
+        "550",
+        1
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "空Latent图像",
+      "cnr_id": "comfy-core",
+      "ver": "0.36.0"
+    }
+  },
+  "550": {
+    "inputs": {
+      "image": [
+        "425",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "获取图像尺寸",
+      "cnr_id": "comfy-core",
+      "ver": "0.50.0"
     }
   }
 }

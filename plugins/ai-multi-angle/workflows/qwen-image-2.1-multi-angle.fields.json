@@ -18,12 +18,6 @@
       "key": "image",
       "type": "image",
       "label": "参考图"
-    },
-    {
-      "nodeId": "430",
-      "key": "resolution",
-      "type": "number",
-      "label": "输出像素"
     }
   ]
 }

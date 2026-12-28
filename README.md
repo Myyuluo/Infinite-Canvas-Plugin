@@ -6,7 +6,7 @@
 
 | 插件 | id | 版本 | 画布要求 | 说明 |
 | --- | --- | --- | --- | --- |
-| AI 多角度 | `ai-multi-angle` | 1.0.0 | `>= 1.14.0` | 3D 场景拖机位、三根滑块调角度，换算成提示词交给 Qwen-Image-2.1 多角度工作流，重绘同一主体的新视角 |
+| AI 多角度 | `ai-multi-angle` | 1.0.3 | `>= 1.14.0` | 3D 场景拖机位、三根滑块调角度，生成无界原版提示词交给 Qwen-Image-2.1 多角度工作流，重绘同一主体的新视角 |
 
 ## 目录结构
 
@@ -53,7 +53,7 @@ npm run package   # 打 zip 到 packages/<id>/<version>.zip，并回填 catalog.
 - 样式合并成单个 `client.css`，颜色只用宿主主题变量 `var(--c-*)`
 - `client.styles` 必须恰好是 `["client.css"]`，`client.entry` 必须是 `client.js`
 
-`npm run package` 会把 `packages/<id>/<version>.zip` 与 `catalog.json` 一起更新（icon / package 用本仓库的 raw 绝对地址），提交前确认两处 sha256 与 zip 一致。
+`npm run package` 会把 `packages/<id>/<version>.zip` 与 `catalog.json` 一起更新（icon / package 使用相对本仓库根目录的路径，目录走 GitHub Raw 或 jsDelivr 镜像时自动跟随同一来源），提交前确认两处 sha256 与 zip 一致。
 
 发布流程：改版本号（`plugin.json` 与 `package.json`）→ `npm run build` → `npm run package` → 把新 zip 与 `catalog.json` 一起提交。宿主这一侧的内置快照 `builtin_plugins/catalog.json` 用同一个脚本回填（`--main-catalog` 指定路径）。
 

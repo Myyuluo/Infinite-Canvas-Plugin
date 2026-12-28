@@ -4,12 +4,12 @@
     {
       "id": "ai-multi-angle",
       "name": "AI 多角度",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "description": "通过 3D 机位调整生成提示词，输出同一主体的新视角图片。",
-      "icon": "https://raw.githubusercontent.com/Myyuluo/Infinite-Canvas-Plugin/main/plugins/ai-multi-angle/icon.png",
-      "package": "https://raw.githubusercontent.com/Myyuluo/Infinite-Canvas-Plugin/main/packages/ai-multi-angle/1.0.2.zip",
-      "sha256": "5e1ea85bcc6a023b0ac522576ca38cd809058942d0571894fba17a7602eb8b1d",
-      "size": 259401
+      "icon": "plugins/ai-multi-angle/icon.png",
+      "package": "packages/ai-multi-angle/1.0.3.zip",
+      "sha256": "b19ae09fe21512b42c1c6b1b53228559fe1588ae0f61974aaed24ce366c105fc",
+      "size": 259993
     }
   ]
 }

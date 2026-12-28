@@ -13,7 +13,6 @@ import { deflateRawSync } from "node:zlib";
 
 const pluginDir = path.resolve(import.meta.dirname, "..");
 const repoRoot = path.resolve(pluginDir, "..", "..");
-const RAW_BASE = "https://raw.githubusercontent.com/Myyuluo/Infinite-Canvas-Plugin/main";
 // 主仓库的内置快照：默认指向本机源码仓，可用 --main-catalog 覆盖
 const mainCatalogDefault = "E:/SourceCode/ComfyUI-Infinite-Canvas/builtin_plugins/catalog.json";
 
@@ -196,8 +195,9 @@ const entry = {
   name: manifest.name,
   version,
   description: manifest.description || "",
-  icon: `${RAW_BASE}/plugins/${id}/icon.png`,
-  package: `${RAW_BASE}/packages/${id}/${version}.zip`,
+  // 相对目录地址解析：目录走 GitHub Raw 或 jsDelivr 镜像时，图标/安装包都跟着同一个来源
+  icon: `plugins/${id}/icon.png`,
+  package: `packages/${id}/${version}.zip`,
   sha256,
   size
 };

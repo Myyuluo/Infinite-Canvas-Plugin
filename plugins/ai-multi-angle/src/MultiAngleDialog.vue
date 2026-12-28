@@ -126,7 +126,7 @@
                     :style="{ '--pct': azimuthPct }"
                     @input="onAzimuthInput"
                   />
-                  <div class="ma-slider-meta"><span>0° 正面</span><span>90° 右侧</span><span>180° 背面</span><span>270° 左侧</span></div>
+                  <div class="ma-slider-meta"><span v-for="text in azimuthMeta" :key="text">{{ text }}</span></div>
                 </div>
                 <div class="ma-slider-row">
                   <div class="ma-slider-label">
@@ -143,7 +143,7 @@
                     :style="{ '--pct': elevationPct }"
                     @input="onElevationInput"
                   />
-                  <div class="ma-slider-meta"><span>-30° 仰拍</span><span>0° 平视</span><span>30°</span><span>60° 俯拍</span></div>
+                  <div class="ma-slider-meta"><span v-for="text in elevationMeta" :key="text">{{ text }}</span></div>
                 </div>
                 <div class="ma-slider-row">
                   <div class="ma-slider-label">
@@ -160,7 +160,7 @@
                     :style="{ '--pct': distancePct }"
                     @input="onDistanceInput"
                   />
-                  <div class="ma-slider-meta"><span>1 近 / 特写</span><span>5.5</span><span>10 远 / 远景</span></div>
+                  <div class="ma-slider-meta"><span v-for="text in distanceMeta" :key="text">{{ text }}</span></div>
                 </div>
               </div>
 
@@ -214,14 +214,15 @@ import {
   ELEVATION_PRESETS,
   LORA_STRENGTH,
   SHOT_PRESETS,
+  alignSize,
   buildPromptForState,
   buildStageSummary,
   clamp,
   currentShotValue,
-  fitToPixels,
-  horizontalInfo,
+  pitchShort,
   randomSeed,
-  verticalInfo,
+  shotLabel,
+  viewLabel,
 } from "./anglePrompt.js";
 
 const props = defineProps({
@@ -248,8 +249,6 @@ const fieldsReady = ref(false);
 const fieldError = ref("");
 const workflowDisabled = ref(false);
 const missingCount = ref(0);
-// 工作流里 430.resolution 的当前值（像素预算）；0 表示按参考图原尺寸直出
-const targetEdge = ref(1024);
 
 const canvasRef = ref(null);
 let scene = null;
@@ -258,12 +257,17 @@ let overlayToken = null;
 const stageSummary = computed(() => buildStageSummary(state));
 
 const azimuthOptions = computed(() =>
-  AZIMUTH_PRESETS.map((value) => ({ value, label: `${value}° · ${horizontalInfo(value).zh}` }))
+  AZIMUTH_PRESETS.map((value) => ({ value, label: `${value}° · ${viewLabel(value)}` }))
 );
 const elevationOptions = computed(() =>
-  ELEVATION_PRESETS.map((value) => ({ value, label: `${value}° · ${verticalInfo(value).zh}` }))
+  ELEVATION_PRESETS.map((value) => ({ value, label: `${value}° · ${pitchShort(value)}` }))
 );
 const shotOptions = computed(() => SHOT_PRESETS.map((item) => ({ value: item.value, label: item.label })));
+
+// 滑块端点说明与提示词共用同一套无界规则，避免界面叫法与提示词对不上
+const azimuthMeta = computed(() => [0, 90, 180, 270].map((value) => `${value}° ${viewLabel(value)}`));
+const elevationMeta = computed(() => [-30, 0, 30, 60].map((value) => `${value}° ${pitchShort(value)}`));
+const distanceMeta = computed(() => [1, 5, 10].map((value) => `${value.toFixed(1)} ${shotLabel(value)}`));
 
 const presetAzimuth = computed(() => (AZIMUTH_PRESETS.includes(Math.round(state.azimuth)) ? String(Math.round(state.azimuth)) : ""));
 const presetElevation = computed(() =>
@@ -284,22 +288,25 @@ const distancePct = computed(() => pctOf(state.cameraDistance, 1, 10));
 const currentRef = computed(() => props.media?.masked?.ref || props.media?.ref || null);
 
 const sizeText = computed(() => {
-  const fit = fitToPixels(imageSize.width, imageSize.height, targetEdge.value);
-  if (!fit) return targetEdge.value ? `约 ${targetEdge.value}² 像素以内（32 对齐）` : "跟随参考图（32 对齐）";
-  const edge = fit.edge;
-  const suffix = edge ? `约 ${edge}² 像素，32 对齐` : "跟随参考图，32 对齐";
-  return `约 ${fit.width} × ${fit.height} px（${suffix}）`;
+  const width = alignSize(imageSize.width);
+  const height = alignSize(imageSize.height);
+  if (!width || !height) return "跟随参考图（32 对齐）";
+  return `约 ${width} × ${height} px（跟随参考图，32 对齐）`;
 });
 
-// 只在真的会顶到显存上限时提示：resolution 填 0（按原图直出）或超过 1.5 MP
-const sizeWarn = computed(() => targetEdge.value <= 0 || targetEdge.value > 1536);
+// 工作流按参考图尺寸出 latent；参考图本身太大时只做非阻断提示，不拦提交
+const sizeWarn = computed(() => Math.max(imageSize.width, imageSize.height) > 2048);
 
-const loraStateText = computed(() => `0.48 · ${state.angleScope === "character" ? "已关闭" : "已启用"}`);
+const loraStateText = computed(
+  () => `${LORA_STRENGTH.toFixed(2)} · ${state.angleScope === "character" ? "已关闭" : "已启用"}`
+);
 
 const blockedText = computed(() => {
-  if (workflowDisabled.value) return "该工作流已在设置中停用，请先启用";
+  if (workflowDisabled.value) return "该插件工作流已停用，请到「设置 → 功能插件」中启用插件";
   if (fieldError.value) return fieldError.value;
-  if (missingCount.value > 0) return `该工作流缺少 ${missingCount.value} 个模型，请到「画布设置 → 工作流与模型」中配置`;
+  if (missingCount.value > 0) {
+    return `该插件工作流缺少 ${missingCount.value} 个模型或节点，请到「设置 → 功能插件」的插件卡片中补齐`;
+  }
   return "";
 });
 
@@ -419,16 +426,8 @@ async function loadWorkflowState() {
         (!slotIds.length || slotIds.includes(String(field.nodeId)))
     );
     if (!hasRefSlot) {
-      fieldError.value = "该工作流未启用图像槽位，请到工作流配置里勾选 LoadImage 的 image 字段";
+      fieldError.value = "该工作流未启用图像槽位，请到「工作流配置 → 插件」里勾选 LoadImage 的 image 字段";
       return;
-    }
-    // 输出尺寸跟着工作流里的 resolution 走，弹窗只负责按同一套规则把最终像素算给用户看
-    const resField = fields.find(
-      (field) => String(field.nodeId) === "430" && String(field.key) === "resolution"
-    );
-    if (resField) {
-      const parsed = Number(resField.default);
-      targetEdge.value = Number.isFinite(parsed) && parsed >= 0 ? parsed : 1024;
     }
     fieldsReady.value = true;
   } catch (err) {
@@ -814,7 +813,7 @@ watch(
 }
 
 .ma-swatch-v {
-  background: color-mix(in srgb, var(--c-accent) 45%, #22b8cf);
+  background: color-mix(in srgb, var(--c-accent) 45%, var(--c-text));
 }
 
 .ma-swatch-z {
@@ -977,7 +976,7 @@ watch(
 }
 
 .ma-value-v {
-  color: color-mix(in srgb, var(--c-accent) 45%, #22b8cf);
+  color: color-mix(in srgb, var(--c-accent) 45%, var(--c-text));
 }
 
 .ma-value-z {
@@ -1007,7 +1006,7 @@ watch(
 }
 
 .ma-range-v {
-  --ma-axis: color-mix(in srgb, var(--c-accent) 45%, #22b8cf);
+  --ma-axis: color-mix(in srgb, var(--c-accent) 45%, var(--c-text));
 }
 
 .ma-range-z {
