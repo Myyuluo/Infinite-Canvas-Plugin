@@ -1,0 +1,16 @@
+{
+  "name": "ai-multi-angle-plugin",
+  "private": true,
+  "version": "1.0.2",
+  "type": "module",
+  "description": "Infinite Canvas 官方插件：AI 多角度",
+  "scripts": {
+    "build": "vite build",
+    "package": "node scripts/build-package.mjs"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "vite": "^5.4.11",
+    "vue": "^3.5.13"
+  }
+}

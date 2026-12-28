@@ -1,0 +1,83 @@
+{
+  "id": "ai-multi-angle",
+  "name": "AI 多角度",
+  "version": "1.0.2",
+  "apiVersion": 1,
+  "description": "通过 3D 机位调整生成提示词，输出同一主体的新视角图片。",
+  "icon": "icon.png",
+  "defaultEnabled": true,
+  "restartRequired": false,
+  "engines": { "canvas": ">=1.14.0" },
+  "client": { "entry": "client.js", "styles": ["client.css"] },
+  "contributes": {
+    "nodeActions": [
+      {
+        "id": "ai-multi-angle.open",
+        "label": "AI 多角度",
+        "order": 45,
+        "nodeTypes": ["image"]
+      }
+    ],
+    "topbarActions": [],
+    "workflows": [
+      {
+        "id": "default",
+        "name": "AI 多角度",
+        "description": "Qwen-Image-2.1 多角度（1 张参考图，按机位提示词重绘同一主体）",
+        "workflow": "workflows/qwen-image-2.1-multi-angle.json",
+        "fields": "workflows/qwen-image-2.1-multi-angle.fields.json",
+        "requires": ["Power Lora Loader (rgthree)", "TextEncodeQwenImage21", "QwenImage21Cache"],
+        "slots": [
+          {
+            "id": "diffusion",
+            "label": "Qwen-Image-2.1 扩散模型",
+            "folder": "diffusion_models",
+            "file": "Qwen/qwen_image_2.1_turbo_int8_convrot.safetensors",
+            "size": 7256783064,
+            "bindings": [{ "nodeId": "460", "input": "unet_name" }],
+            "sources": [
+              { "label": "魔搭", "url": "https://www.modelscope.cn/models/Comfy-Org/Qwen-Image-2.1/resolve/master/diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors" },
+              { "label": "HF 镜像", "url": "https://hf-mirror.com/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors" }
+            ]
+          },
+          {
+            "id": "text_encoder",
+            "label": "Qwen3-VL 文本编码器",
+            "folder": "text_encoders",
+            "file": "qwen3vl_8b_int8_convrot.safetensors",
+            "size": 9350798360,
+            "bindings": [{ "nodeId": "452", "input": "clip_name" }],
+            "sources": [
+              { "label": "魔搭", "url": "https://www.modelscope.cn/models/Comfy-Org/Qwen-Image-2.1/resolve/master/text_encoders/qwen3vl_8b_int8_convrot.safetensors" },
+              { "label": "HF 镜像", "url": "https://hf-mirror.com/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors" }
+            ]
+          },
+          {
+            "id": "vae",
+            "label": "Qwen-Image VAE",
+            "folder": "vae",
+            "file": "qwen_image_2.1_vae_bf16.safetensors",
+            "size": 675509688,
+            "bindings": [{ "nodeId": "453", "input": "vae_name" }],
+            "sources": [
+              { "label": "魔搭", "url": "https://www.modelscope.cn/models/Comfy-Org/Qwen-Image-2.1/resolve/master/vae/qwen_image_2.1_vae_bf16.safetensors" },
+              { "label": "HF 镜像", "url": "https://hf-mirror.com/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors" }
+            ]
+          },
+          {
+            "id": "lora_consistency",
+            "label": "Qwen2.1 一致性无偏移",
+            "kind": "lora",
+            "folder": "loras",
+            "file": "Qwen-功能2.1/Qwen2.1 一致性无偏移_GH_V1.0.safetensors",
+            "size": 159436400,
+            "bindings": [{ "nodeId": "529", "input": "lora_1", "loraKey": "lora" }],
+            "sources": [
+              { "label": "魔搭", "url": "https://www.modelscope.cn/datasets/shensanshu/ComfyUI-Local-Infinite-Canvas/resolve/master/comfyui-gateway/resources/loras/qwen21-consistency-gh-v1.safetensors" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

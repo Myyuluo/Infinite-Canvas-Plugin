@@ -1,0 +1,29 @@
+{
+  "fields": [
+    {
+      "nodeId": "456",
+      "key": "noise_seed",
+      "type": "random",
+      "label": "噪声种子"
+    },
+    {
+      "nodeId": "427",
+      "key": "value",
+      "type": "textarea",
+      "label": "",
+      "primary": true
+    },
+    {
+      "nodeId": "425",
+      "key": "image",
+      "type": "image",
+      "label": "参考图"
+    },
+    {
+      "nodeId": "430",
+      "key": "resolution",
+      "type": "number",
+      "label": "输出像素"
+    }
+  ]
+}
