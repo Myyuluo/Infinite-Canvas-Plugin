@@ -1,7 +1,7 @@
 {
   "name": "ai-multi-angle-plugin",
   "private": true,
-  "version": "1.0.3",
+  "version": "1.0.4",
   "type": "module",
   "description": "Infinite Canvas 官方插件：AI 多角度",
   "scripts": {

@@ -89,14 +89,12 @@
 
               <div class="ma-options-row">
                 <div class="ma-option-block">
-                  <div class="ma-option-label">镜头</div>
                   <div class="ma-segmented">
                     <button type="button" :class="{ 'is-active': !state.wideAngle }" @click="setWideAngle(false)">标准</button>
                     <button type="button" :class="{ 'is-active': state.wideAngle }" @click="setWideAngle(true)">广角</button>
                   </div>
                 </div>
-                <div class="ma-option-block ma-scope-block">
-                  <div class="ma-option-label">变换范围</div>
+                <div class="ma-option-block">
                   <div class="ma-segmented">
                     <button type="button" :class="{ 'is-active': state.angleScope === 'scene' }" @click="setScope('scene')">场景人物同转</button>
                     <button type="button" :class="{ 'is-active': state.angleScope === 'character' }" @click="setScope('character')">只转人物</button>
@@ -290,8 +288,8 @@ const currentRef = computed(() => props.media?.masked?.ref || props.media?.ref |
 const sizeText = computed(() => {
   const width = alignSize(imageSize.width);
   const height = alignSize(imageSize.height);
-  if (!width || !height) return "跟随参考图（32 对齐）";
-  return `约 ${width} × ${height} px（跟随参考图，32 对齐）`;
+  if (!width || !height) return "—";
+  return `约 ${width} × ${height} px`;
 });
 
 // 工作流按参考图尺寸出 latent；参考图本身太大时只做非阻断提示，不拦提交
@@ -885,18 +883,10 @@ watch(
   grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
   gap: 12px;
   margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--c-line);
 }
 
 .ma-option-block {
   min-width: 0;
-}
-
-.ma-option-label {
-  font-size: 11px;
-  color: var(--c-muted);
-  margin-bottom: 6px;
 }
 
 .ma-segmented {
@@ -1043,6 +1033,7 @@ watch(
 .ma-prompt-block {
   display: flex;
   flex-direction: column;
+  flex: 1;
   min-height: 0;
   margin-bottom: 10px;
 }
@@ -1088,7 +1079,7 @@ watch(
 .ma-prompt-input {
   width: 100%;
   flex: 1;
-  min-height: 150px;
+  min-height: 80px;
   resize: vertical;
   padding: 9px 10px;
   border-radius: 9px;
@@ -1228,6 +1219,9 @@ watch(
   }
   .ma-stage {
     height: clamp(300px, 44vh, 420px);
+  }
+  .ma-prompt-input {
+    min-height: 150px;
   }
 }
 

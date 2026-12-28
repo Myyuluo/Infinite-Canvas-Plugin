@@ -1,7 +1,7 @@
 {
   "id": "ai-multi-angle",
   "name": "AI 多角度",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "apiVersion": 1,
   "description": "通过 3D 机位调整生成提示词，输出同一主体的新视角图片。",
   "icon": "icon.png",
